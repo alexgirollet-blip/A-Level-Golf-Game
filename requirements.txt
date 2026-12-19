@@ -1,4 +1,2 @@
 pygame
 pymunk
-bcrypt
-pytest
