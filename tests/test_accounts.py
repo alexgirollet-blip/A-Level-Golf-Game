@@ -1,0 +1,17 @@
+import sys
+from pathlib import Path
+
+# Add the parent directory of the current file to the system path so that i can import modules from the game package
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import os
+from game.accounts import #placeholder
+
+PATH = "testUsers.txt"
+LEN_U = "username must be between 3 and 15 characters long"
+LEN_P = "password must be between 5 and 15 characters long"
+SPACES = "username and password must not contain spaces"
+
+
+def newFile():
+    if os.path.exists(PATH):
+        os.remove(PATH)
