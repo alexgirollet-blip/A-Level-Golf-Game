@@ -15,3 +15,7 @@ def makeSalt():
     for i in range(SALT_LENGTH):
         salt = salt + random.choice(SALT_CHARS)
     return salt
+
+def hashPassword(password, salt):
+    """One way hash of the salt and password. Shared by createUser and login."""
+    return hashlib.sha256((salt + password).encode()).hexdigest()
