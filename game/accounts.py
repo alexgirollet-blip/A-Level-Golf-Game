@@ -19,3 +19,24 @@ def makeSalt():
 def hashPassword(password, salt):
     """One way hash of the salt and password. Shared by createUser and login."""
     return hashlib.sha256((salt + password).encode()).hexdigest()
+
+def saveUsers(users, path):
+    """Write the users dictionary to the file as JSON."""
+    with open(path, "w") as userFile:
+        json.dump(users, userFile)
+
+def loadUsers(path):
+    """Return the users dictionary. A missing, empty or damaged file gives {}."""
+    if not os.path.exists(path):
+        saveUsers({}, path)
+        return {}
+    try:
+        with open(path) as userFile:
+            users = json.load(userFile)
+    except ValueError:  # could mean a bad JSON
+        print(f"users file is damaged: {path}")
+        return {}
+    if type(users) != dict:
+        print(f"users file is not a dictionary: {path}")
+        return {}
+    return users
