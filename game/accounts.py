@@ -40,3 +40,24 @@ def loadUsers(path):
         print(f"users file is not a dictionary: {path}")
         return {}
     return users
+
+def createUser(username, password, path):
+    """Return "success" or the error message. Nothing is saved if there is an error."""
+    users = loadUsers(path)
+    if username in users:
+        return "user already exists, try again."
+    if len(username) < MIN_USER or len(username) > MAX_USER:
+        return f"username must be between {MIN_USER} and {MAX_USER} characters long"
+    if len(password) < MIN_PASS or len(password) > MAX_PASS:
+        return f"password must be between {MIN_PASS} and {MAX_PASS} characters long"
+    if " " in username or " " in password:
+        return "username and password must not contain spaces"
+    salt = makeSalt()
+    users[username] = {
+        "salt": salt,
+        "password": hashPassword(password, salt),
+        "stats": {"totalShots": 0, "bestScores": {}, "levelsCompleted": {}},
+        "settings": {"soundEnabled": True, "musicVolume": 0.5, "textSize": 20, "brightness": 1.0},
+    }
+    saveUsers(users, path)
+    return "success"

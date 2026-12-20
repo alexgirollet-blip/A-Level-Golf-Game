@@ -4,7 +4,7 @@ from pathlib import Path
 # Add the parent directory of the current file to the system path so that i can import modules from the game package
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import os
-from game.accounts import makeSalt, hashPassword, saveUsers, loadUsers
+from game.accounts import makeSalt, hashPassword, saveUsers, loadUsers, createUser
 
 PATH = "testUsers.txt"
 LEN_U = "username must be between 3 and 15 characters long"
@@ -68,3 +68,51 @@ def testLoadBadFile():
 
 testSaveLoadRoundTrip()
 testLoadBadFile()
+
+def testCreateUser():
+    # Each row: [testID, username, password, expected]
+    rows = [
+        ["1", "alexg", "golf123", "success"],
+        ["3a", "abc", "golf123", "success"],
+        ["3b", "a" * 15, "golf123", "success"],
+        ["3c", "ab", "golf123", LEN_U],
+        ["3d", "a" * 16, "golf123", LEN_U],
+        ["4a", "alexg", "a" * 5, "success"],
+        ["4b", "alexg", "a" * 15, "success"],
+        ["4c", "alexg", "abcd", LEN_P],
+        ["4d", "alexg", "a" * 16, LEN_P],
+        ["5a", "al exg", "golf123", SPACES],
+        ["5b", "alexg", "golf 123", SPACES],
+        ["6a", "", "golf123", LEN_U],
+        ["6b", "alexg", "", LEN_P],
+    ]
+    for row in rows:
+        newFile()
+        user = createUser(row[1], row[2], PATH)
+        if user == row[3]:
+            print(f"createUser test {row[0]} passed")
+        else:
+            print(f"createUser test {row[0]} FAILED: got {user}, expected {row[3]}")
+
+
+def testCreateUserExtras():
+    newFile()
+    createUser("userA", "golf123", PATH)
+    again = createUser("userA", "golf123", PATH)
+    createUser("userB", "golf123", PATH)
+    users = loadUsers(PATH)
+    rows = [
+        ["2", again, "user already exists, try again."],
+        ["7a", users["userA"]["password"] == "golf123", False],
+        ["7b", users["userA"]["password"] == users["userB"]["password"], False],
+        ["8a", users["userA"]["stats"]["totalShots"], 0],
+        ["8b", users["userA"]["settings"]["textSize"], 20],
+    ]
+    for row in rows:
+        if row[1] == row[2]:
+            print(f"createUser test {row[0]} passed")
+        else:
+            print(f"createUser test {row[0]} FAILED: got {row[1]}, expected {row[2]}")
+
+testCreateUser()
+testCreateUserExtras()
