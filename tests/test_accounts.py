@@ -4,7 +4,7 @@ from pathlib import Path
 # Add the parent directory of the current file to the system path so that i can import modules from the game package
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import os
-from game.accounts import makeSalt, hashPassword, saveUsers, loadUsers, createUser
+from game.accounts import makeSalt, hashPassword, saveUsers, loadUsers, createUser, login
 
 PATH = "testUsers.txt"
 LEN_U = "username must be between 3 and 15 characters long"
@@ -116,3 +116,24 @@ def testCreateUserExtras():
 
 testCreateUser()
 testCreateUserExtras()
+
+def testLogin():
+    # each row is [testID, username, password, expected]
+    rows = [
+        ["1", "alexg", "golf123", "success"],
+        ["2", "alexg", "wrong", "incorrect password"],
+        ["3", "nobody", "golf123", "username not found"],
+        ["4", "ALEXG", "golf123", "username not found"],
+        ["5", "", "", "username not found"],
+    ]
+    newFile()
+    createUser("alexg", "golf123", PATH)
+    for row in rows:
+        result = login(row[1], row[2], PATH)
+        if result == row[3]:
+            print(f"login test {row[0]} passed")
+        else:
+            print(f"login test {row[0]} FAILED: got {result}, expected {row[3]}")
+    newFile()
+
+testLogin()

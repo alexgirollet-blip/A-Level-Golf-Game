@@ -61,3 +61,12 @@ def createUser(username, password, path):
     }
     saveUsers(users, path)
     return "success"
+
+def login(username, password, path):
+    users = loadUsers(path)
+    if username not in users:
+        return "username not found"
+    user = users[username]
+    if hashPassword(password, user["salt"]) != user["password"]:
+        return "incorrect password"
+    return "success"
